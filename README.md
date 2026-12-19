@@ -1,4 +1,4 @@
-# LibSlash 3.0.3 (RoR assist fix)
+# LibSlash 3.0.4 (RoR assist + Luau)
 
 Fork of **LibSlash** (Aiiane) for [Return of Reckoning](https://www.returnofreckoning.com/).
 
@@ -7,6 +7,11 @@ Fork of **LibSlash** (Aiiane) for [Return of Reckoning](https://www.returnofreck
 Stock LibSlash wraps `EA_ChatWindow.OnKeyEnter`. If it does not **tail-call** the
 original handler for unregistered commands, the client ignores typed `/assist`
 (portrait Assist still works). Nearly every RoR UI stack loads LibSlash.
+
+**3.0.4:** WAR-64 Luau (18/12/2026) shims `towstring = tostring`, so
+`type(slash) == "wstring"` checks reject every registration. This fork accepts
+both `"wstring"` and `"string"`. Catalog notes:
+[RoR-Interface luau-client](https://github.com/Talladego/RoR-Interface/blob/main/docs/api/luau-client.md).
 
 ## Fix
 

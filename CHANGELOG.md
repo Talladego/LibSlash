@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.4 (2026-12-18)
+
+- WAR-64 Luau: `towstring` is `tostring`, so slash names are plain `string` and
+  `type(x) == "wstring"` never succeeds. `RegisterSlashCmd` / `RegisterWSlashCmd` /
+  `UnregisterSlashCmd` / `IsSlashCmdRegistered` / `slash()` now accept both
+  `"wstring"` and `"string"`. Narrow handlers get args via a small `toNarrow` helper
+  instead of assuming `WStringToString` on userdata only.
+- Fixes the widespread uilog line: `Attempt to register a non-string slash command ignored.`
+
 ## 3.0.3 (2026-10-12)
 
 - `RegisterWSlashCmd` illegal-character debug message now matches `RegisterSlashCmd`
