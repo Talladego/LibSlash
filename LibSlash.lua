@@ -11,6 +11,24 @@ local wslashCommands = {}
 
 local sb = string.byte
 
+-- Classic WAR: wide text is userdata with type "wstring".
+-- WAR-64 Luau (18/12/2026+): towstring = tostring, so values are plain "string".
+-- Accept both so Register*/slash() work on either client.
+local function isText(v)
+    local t = type(v)
+    return t == "wstring" or t == "string"
+end
+
+local function toNarrow(v)
+    if type(v) == "string" then
+        return v
+    end
+    if type(v) == "wstring" and WStringToString then
+        return WStringToString(v)
+    end
+    return tostring(v)
+end
+
 -- Adler-32 style name hash (upstream anti-conflict table). Local only.
 local function hashName(s)
     local a, b = 1, 0
@@ -50,7 +68,7 @@ function LibSlash.HookHandler(...)
     if cmd then
         cmd = cmd:lower()
         if slashCommands[cmd] then
-            args = WStringToString(args)
+            args = toNarrow(args)
             handler = slashCommands[cmd]
             -- Blank the input box so that the default chat handler doesn't try to process it
             EA_TextEntryGroupEntryBoxTextInput.Text = L""
@@ -124,7 +142,7 @@ end
 
 function LibSlash.RegisterSlashCmd(slash, handler)
     if type(slash) == "string" then slash = towstring(slash) end
-    if type(slash) ~= "wstring" then
+    if not isText(slash) then
         d("Attempt to register a non-string slash command ignored.")
         return false
     end
@@ -152,7 +170,7 @@ end
 
 function LibSlash.RegisterWSlashCmd(slash, handler)
     if type(slash) == "string" then slash = towstring(slash) end
-    if type(slash) ~= "wstring" then
+    if not isText(slash) then
         d("Attempt to register a non-string slash command ignored.")
         return false
     end
@@ -180,7 +198,7 @@ end
 
 function LibSlash.UnregisterSlashCmd(slash)
     if type(slash) == "string" then slash = towstring(slash) end
-    if type(slash) ~= "wstring" then
+    if not isText(slash) then
         d("Attempt to unregister a non-string slash command ignored.")
         return false
     end
@@ -208,7 +226,7 @@ end
 
 function LibSlash.IsSlashCmdRegistered(slash)
     if type(slash) == "string" then slash = towstring(slash) end
-    if type(slash) ~= "wstring" then
+    if not isText(slash) then
         return false
     end
 
@@ -225,17 +243,16 @@ end
 function slash(input)
     local cmd, args
     if type(input) == "string" then input = towstring(input) end
-    if type(input) == "wstring" then
-        cmd, args = input:match(L"^([a-z0-9\x0430-\x044F\x0451\x0410-\x042F\x0401]+)[ ]?(.*)")
-        if not cmd then return end
-        cmd = cmd:lower()
-    else return end
+    if not isText(input) then
+        return
+    end
 
+    cmd, args = input:match(L"^([a-z0-9\x0430-\x044F\x0451\x0410-\x042F\x0401]+)[ ]?(.*)")
+    if not cmd then return end
+    cmd = cmd:lower()
 
     if slashCommands[cmd] then
-        if type(args) == "wstring" then
-            args = WStringToString(args)
-        end
+        args = toNarrow(args)
         local success, errmsg = pcall(slashCommands[cmd], args)
         -- display an actual error message and fail gracefully if something goes wrong
         if not success then
